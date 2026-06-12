@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>防灾害专家问答机器人 / Disaster Prevention Expert Q&A Bot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .language-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .language-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            border: none;
+            background: transparent;
+            color: #6c757d;
+        }
+
+        .tab.active {
+            background: white;
+            color: #f5576c;
+            border-bottom: 3px solid #f5576c;
+        }
+
+        .tab:hover {
+            background: rgba(245, 87, 108, 0.1);
+        }
+
+        .content {
+            padding: 30px;
+            min-height: 500px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .qa-input-area {
+            margin-bottom: 20px;
+        }
+
+        .qa-input-area textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .qa-input-area textarea:focus {
+            outline: none;
+            border-color: #f5576c;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .answer-box {
+            background: #f8f9fa;
+            border-left: 4px solid #f5576c;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            line-height: 1.8;
+        }
+
+        .answer-box h3 {
+            color: #f5576c;
+            margin-bottom: 15px;
+        }
+
+        .case-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .case-card:hover {
+            border-color: #f5576c;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .case-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .case-card .bilingual {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .case-card .zh {
+            color: #333;
+        }
+
+        .case-card .en {
+            color: #666;
+            font-style: italic;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8f9ff;
+        }
+
+        .upload-area:hover {
+            background: #eef0ff;
+            border-color: #f5576c;
+        }
+
+        .upload-area.dragover {
+            background: #eef0ff;
+            border-color: #f5576c;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 400px;
+            margin: 20px auto;
+            display: block;
+            border-radius: 10px;
+        }
+
+        .analysis-result {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .analysis-result.danger {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .analysis-result.safe {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .warning-level {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .warning-level.high {
+            background: #dc3545;
+            color: white;
+        }
+
+        .warning-level.medium {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .warning-level.low {
+            background: #28a745;
+            color: white;
+        }
+
+        .recommendation-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .recommendation-list li {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .recommendation-list li strong {
+            color: #667eea;
+        }
+
+        .search-results {
+            margin-top: 20px;
+        }
+
+        .result-item {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .result-item h4 {
+            color: #f5576c;
+            margin-bottom: 10px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #f5576c;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .safety-notice {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .safety-notice strong {
+            color: #856404;
+        }
+
+        @media (max-width: 768px) {
+            .case-card .bilingual {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab {
+                flex: 1 1 50%;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="language-toggle" onclick="toggleLanguage()">
+                <span id="lang-btn-text">English</span>
+            </button>
+            <h1 data-zh="🌍 防灾害专家问答机器人" data-en="🌍 Disaster Prevention Expert Q&A Bot">
+                🌍 防灾害专家问答机器人
+            </h1>
+            <p data-zh="基于权威防灾资料，提供中英双语智能问答服务" 
+               data-en="Based on authoritative disaster prevention materials, providing bilingual intelligent Q&A service">
+                基于权威防灾资料，提供中英双语智能问答服务
+            </p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('cases')" 
+                    data-zh="案例" data-en="Cases">案例</button>
+            <button class="tab" onclick="switchTab('governance')" 
+                    data-zh="治理建议" data-en="Governance Recommendations">治理建议</button>
+            <button class="tab" onclick="switchTab('precursors')" 
+                    data-zh="地震前兆" data-en="Earthquake Precursors">地震前兆</button>
+            <button class="tab" onclick="switchTab('expert')" 
+                    data-zh="专家问答" data-en="Expert Q&A">专家问答</button>
+        </div>
+
+        <div class="content">
+            <!-- Cases Tab -->
+            <div id="cases-tab" class="tab-content active">
+                <h2 data-zh="地震案例库" data-en="Earthquake Case Library">地震案例库</h2>
+                <p style="margin-bottom: 20px; color: #666;" 
+                   data-zh="浏览历史地震案例、应急处置经验和教训" 
+                   data-en="Browse historical earthquake cases, emergency response experiences and lessons">
+                    浏览历史地震案例、应急处置经验和教训
+                </p>
+                <div id="cases-container"></div>
+            </div>
+
+            <!-- Governance Tab -->
+            <div id="governance-tab" class="tab-content">
+                <h2 data-zh="防灾治理建议" data-en="Disaster Prevention Governance Recommendations">防灾治理建议</h2>
+                <p style="margin-bottom: 20px; color: #666;" 
+                   data-zh="学校、政府、社区等层面的防灾治理建议" 
+                   data-en="Disaster prevention governance recommendations at school, government, community levels">
+                    学校、政府、社区等层面的防灾治理建议
+                </p>
+                <ul class="recommendation-list" id="governance-list"></ul>
+            </div>
+
+            <!-- Precursors Tab -->
+            <div id="precursors-tab" class="tab-content">
+                <h2 data-zh="地震前兆识别" data-en="Earthquake Precursor Recognition">地震前兆识别</h2>
+                
+                <div style="margin-bottom: 30px;">
+                    <h3 data-zh="常见地震前兆现象" data-en="Common Earthquake Precursor Phenomena">常见地震前兆现象</h3>
+                    <div id="precursor-list"></div>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <h3 data-zh="图片识别功能" data-en="Image Recognition Function">图片识别功能</h3>
+                    <p style="margin-bottom: 15px; color: #666;" 
+                       data-zh="上传图片，系统将分析是否疑似地震前兆" 
+                       data-en="Upload an image, the system will analyze if it suggests possible earthquake precursors">
+                        上传图片，系统将分析是否疑似地震前兆
+                    </p>
+                    
+                    <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()">
+                        <div class="upload-icon">📷</div>
+                        <p data-zh="点击或拖拽上传图片（支持 JPG、PNG 格式，最大 10MB）" 
+                           data-en="Click or drag to upload image (JPG, PNG format, max 10MB)">
+                            点击或拖拽上传图片（支持 JPG、PNG 格式，最大 10MB）
+                        </p>
+                        <input type="file" id="file-input" accept="image/jpeg,image/png,image/jpg" 
+                               style="display: none;" onchange="handleFileSelect(event)">
+                    </div>
+
+                    <div class="loading" id="image-loading">
+                        <div class="spinner"></div>
+                        <p data-zh="正在分析图片..." data-en="Analyzing image...">正在分析图片...</p>
+                    </div>
+
+                    <img id="preview-image" class="preview-image" style="display: none;">
+                    
+                    <div id="analysis-result"></div>
+
+                    <div class="safety-notice">
+                        <strong data-zh="⚠️ 安全提醒 / Safety Notice:</strong><br>
+                        <span data-zh="图片识别结果仅供参考，不能证明地震一定会发生，应以官方地震监测和预警信息为准。遇到实际晃动或危险时，请立即采取避险行动。" 
+                              data-en="The image recognition result is for reference only and cannot prove that an earthquake will definitely occur. Please follow official earthquake monitoring and warning information. If you feel actual shaking or danger, take protective actions immediately.">
+                            图片识别结果仅供参考，不能证明地震一定会发生，应以官方地震监测和预警信息为准。遇到实际晃动或危险时，请立即采取避险行动。
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Expert Q&A Tab -->
+            <div id="expert-tab" class="tab-content">
+                <h2 data-zh="专家智能问答" data-en="Expert Intelligent Q&A">专家智能问答</h2>
+                <p style="margin-bottom: 20px; color: #666;" 
+                   data-zh="输入您的问题，系统将基于防灾知识库为您提供专业解答" 
+                   data-en="Enter your question, the system will provide professional answers based on disaster prevention knowledge base">
+                    输入您的问题，系统将基于防灾知识库为您提供专业解答
+                </p>
+                
+                <div class="qa-input-area">
+                    <textarea id="question-input" 
+                              placeholder="请输入您的问题... / Please enter your question..."
+                              data-zh-placeholder="请输入您的问题..."
+                              data-en-placeholder="Please enter your question..."></textarea>
+                    <button class="btn" onclick="askQuestion()" 
+                            data-zh="提交问题" data-en="Submit Question">提交问题</button>
+                </div>
+
+                <div class="loading" id="qa-loading">
+                    <div class="spinner"></div>
+                    <p data-zh="正在思考答案..." data-en="Thinking about the answer...">正在思考答案...</p>
+                </div>
+
+                <div id="answer-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Language state
+        let currentLang = 'zh';
+
+        // Knowledge Base - Comprehensive disaster prevention Q&A
+        const knowledgeBase = [
+            // Cases
+            {
+                keywords: ['汶川', 'wenchuan', '2008'],
+                category: 'cases',
+                zh: {
+                    title: '汶川大地震案例',
+                    content: '2008年5月12日，四川省汶川县发生8.0级特大地震，造成巨大人员伤亡和财产损失。震中烈度达11度，波及大半个中国。\n\n经验教训：\n1. 建筑物抗震设防标准需提高\n2. 应急救援体系需要完善\n3. 公众防灾意识亟待加强\n4. 灾后心理援助很重要\n5. 建立完善的预警系统'
+                },
+                en: {
+                    title: 'Wenchuan Earthquake Case',
+                    content: 'On May 12, 2008, a magnitude 8.0 earthquake struck Wenchuan County, Sichuan Province, causing massive casualties and property damage. The epicenter intensity reached level 11, affecting more than half of China.\n\nLessons learned:\n1. Building seismic fortification standards need improvement\n2. Emergency rescue systems need perfection\n3. Public disaster prevention awareness needs strengthening\n4. Post-disaster psychological assistance is important\n5. Establish complete early warning systems'
+                }
+            },
+            {
+                keywords: ['唐山', 'tangshan', '1976'],
+                category: 'cases',
+                zh: {
+                    title: '唐山大地震案例',
+                    content: '1976年7月28日，河北省唐山市发生7.8级强烈地震，造成24万余人死亡，是20世纪最严重的地震灾害之一。\n\n应急处置：\n1. 全国动员进行救援\n2. 建立临时医疗点\n3. 搭建帐篷安置灾民\n4. 恢复基础设施\n\n教训：\n1. 城市规划要考虑地震风险\n2. 建筑物必须达到抗震标准\n3. 建立快速响应机制'
+                },
+                en: {
+                    title: 'Tangshan Earthquake Case',
+                    content: 'On July 28, 1976, a magnitude 7.8 earthquake struck Tangshan City, Hebei Province, killing over 240,000 people, making it one of the most severe earthquake disasters of the 20th century.\n\nEmergency response:\n1. National mobilization for rescue\n2. Establish temporary medical points\n3. Set up tents to shelter victims\n4. Restore infrastructure\n\nLessons:\n1. Urban planning must consider earthquake risks\n2. Buildings must meet seismic standards\n3. Establish rapid response mechanisms'
+                }
+            },
+            {
+                keywords: ['日本', 'japan', '311', '福岛', 'fukushima'],
+                category: 'cases',
+                zh: {
+                    title: '日本311大地震与海啸',
+                    content: '2011年3月11日，日本东北部海域发生9.0级地震并引发巨大海啸，导致福岛核电站事故。\n\n应对措施：\n1. 完善的海啸预警系统\n2. 严格的建筑抗震标准\n3. 定期的防灾演练\n4. 核设施安全防护\n\n启示：\n1. 多重灾害链式反应需要重视\n2. 关键基础设施需要特别保护\n3. 国际合作在灾难应对中很重要'
+                },
+                en: {
+                    title: 'Japan 311 Earthquake and Tsunami',
+                    content: 'On March 11, 2011, a magnitude 9.0 earthquake occurred off the northeastern coast of Japan, triggering a massive tsunami and leading to the Fukushima nuclear accident.\n\nResponse measures:\n1. Complete tsunami warning system\n2. Strict building seismic standards\n3. Regular disaster prevention drills\n4. Nuclear facility safety protection\n\nInsights:\n1. Multiple disaster chain reactions need attention\n2. Critical infrastructure needs special protection\n3. International cooperation is important in disaster response'
+                }
+            },
+            {
+                keywords: ['应急', 'emergency', '处置', 'response', '避险', 'evacuation'],
+                category: 'cases',
+                zh: {
+                    title: '地震应急处置要点',
+                    content: '地震发生时的应急处置方法：\n\n室内避险：\n1. 保持冷静，不要惊慌\n2. 迅速躲到坚固的桌子下或墙角\n3. 远离窗户、玻璃、吊灯等危险物品\n4. 保护头部，用书包或枕头遮挡\n5. 不要使用电梯\n\n室外避险：\n1. 远离高大建筑物、电线杆\n2. 跑到开阔地带\n3. 注意保护头部\n4. 避开可能倒塌的物体\n\n震后行动：\n1. 检查是否有受伤\n2. 关闭燃气和电源\n3. 收听官方广播获取信息\n4. 准备余震防范\n5. 帮助老弱病残人员'
+                },
+                en: {
+                    title: 'Earthquake Emergency Response Guidelines',
+                    content: 'Emergency response methods during earthquakes:\n\nIndoor sheltering:\n1. Stay calm, do not panic\n2. Quickly hide under sturdy tables or in corners\n3. Stay away from windows, glass, hanging lights and other dangerous items\n4. Protect your head with a backpack or pillow\n5. Do not use elevators\n\nOutdoor sheltering:\n1. Stay away from tall buildings and utility poles\n2. Run to open areas\n3. Protect your head\n4. Avoid objects that may collapse\n\nPost-earthquake actions:\n1. Check for injuries\n2. Turn off gas and electricity\n3. Listen to official broadcasts for information\n4. Prepare for aftershocks\n5. Help elderly, weak, sick and disabled people'
+                }
+            },
+            // Governance Recommendations
+            {
+                keywords: ['学校', 'school', '教育', 'education', '学生', 'student'],
+                category: 'governance',
+                zh: {
+                    title: '学校层面防灾治理建议',
+                    content: '1. 将防灾减灾知识纳入课程体系，定期开展安全教育\n2. 每学期至少组织2次地震应急演练，确保师生熟悉疏散路线\n3. 对校舍进行抗震鉴定和加固，确保达到抗震设防标准\n4. 建立校园应急预案，明确各部门职责\n5. 配备必要的应急物资（急救包、手电筒、饮用水等）\n6. 培训教师掌握基本的急救技能\n7. 建立家校联动机制，共同做好防灾工作\n8. 利用多媒体手段普及防灾知识'
+                },
+                en: {
+                    title: 'School-Level Disaster Prevention Governance Recommendations',
+                    content: '1. Incorporate disaster prevention knowledge into curriculum, conduct regular safety education\n2. Organize at least 2 earthquake evacuation drills per semester to ensure teachers and students are familiar with evacuation routes\n3. Conduct seismic assessment and reinforcement of school buildings to meet seismic fortification standards\n4. Establish campus emergency plans with clear responsibilities for each department\n5. Equip necessary emergency supplies (first aid kits, flashlights, drinking water, etc.)\n6. Train teachers in basic first aid skills\n7. Establish home-school coordination mechanism for joint disaster prevention\n8. Use multimedia methods to popularize disaster prevention knowledge'
+                }
+            },
+            {
+                keywords: ['政府', 'government', '政策', 'policy', '管理', 'management'],
+                category: 'governance',
+                zh: {
+                    title: '政府层面防灾治理建议',
+                    content: '1. 完善法律法规，制定严格的建筑抗震设防标准\n2. 加大财政投入，建设地震监测预警网络\n3. 建立跨部门协调机制，统一指挥应急救援\n4. 推进城市地下空间开发利用的安全评估\n5. 加强对重大工程项目的地震安全性评价\n6. 建立救灾物资储备体系，确保应急响应能力\n7. 推动防震减灾科技创新，提升预测预报水平\n8. 加强国际交流合作，学习先进经验\n9. 建立灾后重建长效机制\n10. 完善灾害保险制度，分散灾害风险'
+                },
+                en: {
+                    title: 'Government-Level Disaster Prevention Governance Recommendations',
+                    content: '1. Improve laws and regulations, establish strict building seismic fortification standards\n2. Increase financial investment, build earthquake monitoring and warning networks\n3. Establish cross-departmental coordination mechanisms for unified command of emergency rescue\n4. Promote safety assessment of urban underground space development\n5. Strengthen seismic safety evaluation of major engineering projects\n6. Establish disaster relief material reserve system to ensure emergency response capability\n7. Promote scientific and technological innovation in earthquake prevention and disaster reduction\n8. Strengthen international exchanges and cooperation to learn advanced experience\n9. Establish long-term mechanism for post-disaster reconstruction\n10. Improve disaster insurance system to分散 disaster risks'
+                }
+            },
+            {
+                keywords: ['社区', 'community', '居民', 'resident', '基层', 'grassroots'],
+                category: 'governance',
+                zh: {
+                    title: '社区层面防灾治理建议',
+                    content: '1. 成立社区防灾减灾工作组，明确责任分工\n2. 绘制社区风险地图，标识危险区域和安全避难场所\n3. 组建志愿者救援队伍，定期开展培训\n4. 建立特殊人群（老人、儿童、残疾人）帮扶档案\n5. 设置应急物资存放点，定期检查更新\n6. 开展邻里互助活动，增强社区凝聚力\n7. 利用社区宣传栏、微信群等渠道传播防灾知识\n8. 组织家庭应急演练，提高自救互救能力\n9. 与周边单位建立联防联控机制\n10. 建立灾后心理疏导服务体系'
+                },
+                en: {
+                    title: 'Community-Level Disaster Prevention Governance Recommendations',
+                    content: '1. Establish community disaster prevention working groups with clear division of responsibilities\n2. Draw community risk maps identifying hazardous areas and safe shelters\n3. Form volunteer rescue teams and conduct regular training\n4. Create assistance files for special populations (elderly, children, disabled)\n5. Set up emergency material storage points with regular inspection and updates\n6. Conduct neighborhood mutual aid activities to enhance community cohesion\n7. Disseminate disaster prevention knowledge through community bulletin boards, WeChat groups and other channels\n8. Organize household emergency drills to improve self-rescue and mutual rescue capabilities\n9. Establish joint prevention and control mechanisms with surrounding units\n10. Establish post-disaster psychological counseling service system'
+                }
+            },
+            // Earthquake Precursors
+            {
+                keywords: ['动物', 'animal', '异常', 'abnormal', '行为', 'behavior'],
+                category: 'precursors',
+                zh: {
+                    title: '动物异常行为',
+                    content: '地震前可能出现动物异常行为：\n\n• 家畜不安：牛、马、羊等躁动不安，拒绝进圈\n• 宠物异常：狗狂吠不止，猫乱跑，鱼跳出水面\n• 野生动物：老鼠成群迁移，蛇出洞，鸟类惊飞\n• 昆虫异常：蚂蚁搬家，蜜蜂群飞\n\n科学解释：动物可能感知到人类无法察觉的地声、地光或电磁场变化\n\n注意：动物异常不一定预示地震，也可能是其他环境因素导致'
+                },
+                en: {
+                    title: 'Abnormal Animal Behavior',
+                    content: 'Possible abnormal animal behavior before earthquakes:\n\n• Livestock restlessness: Cattle, horses, sheep become agitated, refuse to enter pens\n• Pet anomalies: Dogs bark incessantly, cats run around, fish jump out of water\n• Wildlife: Rats migrate in groups, snakes leave holes, birds fly in panic\n• Insect anomalies: Ants relocate, bees swarm\n\nScientific explanation: Animals may perceive earth sounds, earth lights or electromagnetic field changes that humans cannot detect\n\nNote: Abnormal animal behavior does not necessarily indicate an earthquake; it could be caused by other environmental factors'
+                }
+            },
+            {
+                keywords: ['地下水', 'groundwater', '井水', 'well water', '水位', 'water level'],
+                category: 'precursors',
+                zh: {
+                    title: '地下水异常',
+                    content: '地震前地下水可能出现以下异常：\n\n• 水位突然上升或下降\n• 水质变浑、变色、有异味\n• 井水冒泡、翻花\n• 泉水流量突然增大或减小\n• 水温异常升高或降低\n\n典型案例：1975年海城地震前，多处井水出现浑浊、冒泡现象\n\n监测方法：建立地下水观测网，实时监测水位、水质变化\n\n注意：地下水变化也可能由降雨、抽水等因素引起'
+                },
+                en: {
+                    title: 'Groundwater Anomalies',
+                    content: 'Groundwater may show the following anomalies before earthquakes:\n\n• Sudden rise or fall in water level\n• Water becomes turbid, changes color, has unusual odor\n• Well water bubbles and churns\n• Spring flow suddenly increases or decreases\n• Water temperature abnormally rises or drops\n\nTypical case: Before the 1975 Haicheng earthquake, many wells showed turbidity and bubbling\n\nMonitoring method: Establish groundwater observation network for real-time monitoring of water level and quality changes\n\nNote: Groundwater changes can also be caused by rainfall, pumping and other factors'
+                }
+            },
+            {
+                keywords: ['地光', 'earth light', '发光', 'glow', '天空', 'sky'],
+                category: 'precursors',
+                zh: {
+                    title: '地光现象',
+                    content: '地震前可能出现地光现象：\n\n• 地面或天空出现奇异光芒\n• 颜色多为蓝白色、红色或黄色\n• 持续时间从几秒到几分钟不等\n• 可能伴随闪电状闪光\n\n科学解释：可能是岩石受压产生电荷释放，或地下气体逸出燃烧所致\n\n历史记录：1976年唐山地震前，多地报告看到地光\n\n注意：地光现象罕见，需与其他光源（如极光、人造光）区分'
+                },
+                en: {
+                    title: 'Earth Light Phenomenon',
+                    content: 'Earth light phenomena may occur before earthquakes:\n\n• Strange lights appear on ground or in sky\n• Colors are mostly blue-white, red or yellow\n• Duration ranges from seconds to minutes\n• May be accompanied by lightning-like flashes\n\nScientific explanation: May be caused by charge release from compressed rocks or combustion of escaping underground gases\n\nHistorical record: Before the 1976 Tangshan earthquake, earth lights were reported in many places\n\nNote: Earth light phenomena are rare and need to be distinguished from other light sources (such as aurora, artificial light)'
+                }
+            },
+            {
+                keywords: ['裂缝', 'crack', '地面', 'ground', '地表', 'surface'],
+                category: 'precursors',
+                zh: {
+                    title: '地面裂缝',
+                    content: '地震前可能出现地面裂缝：\n\n• 地面突然出现新裂缝\n• 原有裂缝扩大或延伸\n• 裂缝呈直线或弧形分布\n• 可能伴随轻微震动或声响\n\n成因：地壳应力积累导致岩层变形破裂\n\n监测：通过卫星遥感、地面测量等手段监测地表形变\n\n注意：地面裂缝也可能是地基沉降、干旱等原因造成，需专业判断'
+                },
+                en: {
+                    title: 'Ground Cracks',
+                    content: 'Ground cracks may appear before earthquakes:\n\n• New cracks suddenly appear on the ground\n• Existing cracks widen or extend\n• Cracks distributed in straight or curved lines\n• May be accompanied by slight vibrations or sounds\n\nCause: Accumulation of crustal stress leads to rock layer deformation and rupture\n\nMonitoring: Monitor surface deformation through satellite remote sensing, ground measurements and other means\n\nNote: Ground cracks can also be caused by foundation settlement, drought and other reasons, requiring professional judgment'
+                }
+            },
+            {
+                keywords: ['气象', 'weather', '天气', 'climate', '云', 'cloud', '温度', 'temperature'],
+                category: 'precursors',
+                zh: {
+                    title: '气象异常现象',
+                    content: '地震前可能出现气象异常：\n\n• 气温异常升高或降低\n• 气压剧烈波动\n• 出现"地震云"（争议性说法）\n• 风力异常变化\n• 湿度异常\n\n科学观点：目前尚无确凿证据证明气象变化能可靠预测地震\n\n建议：关注官方发布的地震预警信息，不要轻信谣言\n\n研究进展：科学家正在研究地震与大气电离层变化的关系'
+                },
+                en: {
+                    title: 'Meteorological Anomalies',
+                    content: 'Meteorological anomalies may occur before earthquakes:\n\n• Abnormal temperature rise or drop\n• Severe atmospheric pressure fluctuations\n• Appearance of "earthquake clouds" (controversial claim)\n• Abnormal wind changes\n• Humidity anomalies\n\nScientific view: There is currently no conclusive evidence that weather changes can reliably predict earthquakes\n\nRecommendation: Pay attention to officially released earthquake warnings, do not believe rumors\n\nResearch progress: Scientists are studying the relationship between earthquakes and atmospheric ionosphere changes'
+                }
+            }
+        ];
+
+        // Image recognition rules based on earthquake document
+        const imageRecognitionRules = {
+            zh: {
+                analysisTitle: '图片分析结果',
+                precursorTitle: '是否疑似地震前兆',
+                warningTitle: '警告等级',
+                reasoningTitle: '判断依据',
+                actionsTitle: '建议行动',
+                yes: '是，疑似地震前兆',
+                no: '否，未检测到明显前兆',
+                uncertain: '不确定，需要进一步观察',
+                highWarning: '高度警惕',
+                mediumWarning: '中等警惕',
+                lowWarning: '低度警惕',
+                features: {
+                    animals: '发现动物异常聚集或行为异常',
+                    water: '发现水体异常（浑浊、冒泡、变色）',
+                    cracks: '发现地面裂缝或地表变形',
+                    sky: '发现天空异常现象（地光、异色云层）',
+                    normal: '未发现明显的地震前兆特征'
+                }
+            },
+            en: {
+                analysisTitle: 'Image Analysis Result',
+                precursorTitle: 'Possible Earthquake Precursor',
+                warningTitle: 'Warning Level',
+                reasoningTitle: 'Reasoning',
+                actionsTitle: 'Recommended Actions',
+                yes: 'Yes, possible earthquake precursor detected',
+                no: 'No obvious precursor detected',
+                uncertain: 'Uncertain, further observation needed',
+                highWarning: 'High Alert',
+                mediumWarning: 'Medium Alert',
+                lowWarning: 'Low Alert',
+                features: {
+                    animals: 'Abnormal animal aggregation or behavior detected',
+                    water: 'Water body anomaly detected (turbidity, bubbling, discoloration)',
+                    cracks: 'Ground cracks or surface deformation detected',
+                    sky: 'Sky anomaly detected (earth light, unusual cloud color)',
+                    normal: 'No obvious earthquake precursor features detected'
+                }
+            }
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCases();
+            loadGovernance();
+            loadPrecursors();
+            setupDragAndDrop();
+        });
+
+        // Language toggle
+        function toggleLanguage() {
+            currentLang = currentLang === 'zh' ? 'en' : 'zh';
+            updateLanguage();
+        }
+
+        function updateLanguage() {
+            // Update button text
+            document.getElementById('lang-btn-text').textContent = currentLang === 'zh' ? 'English' : '中文';
+            
+            // Update all elements with data-zh and data-en attributes
+            document.querySelectorAll('[data-zh][data-en]').forEach(el => {
+                el.textContent = el.getAttribute(`data-${currentLang}`);
+            });
+            
+            // Update placeholders
+            document.querySelectorAll('[data-zh-placeholder][data-en-placeholder]').forEach(el => {
+                el.placeholder = el.getAttribute(`data-${currentLang}-placeholder`);
+            });
+            
+            // Reload content
+            loadCases();
+            loadGovernance();
+            loadPrecursors();
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+
+        // Load cases
+        function loadCases() {
+            const container = document.getElementById('cases-container');
+            const cases = knowledgeBase.filter(item => item.category === 'cases');
+            
+            container.innerHTML = cases.map((item, index) => `
+                <div class="case-card">
+                    <h3>${item[currentLang].title}</h3>
+                    <div class="bilingual">
+                        <div class="zh">${item.zh.content.replace(/\n/g, '<br>')}</div>
+                        <div class="en">${item.en.content.replace(/\n/g, '<br>')}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Load governance recommendations
+        function loadGovernance() {
+            const list = document.getElementById('governance-list');
+            const items = knowledgeBase.filter(item => item.category === 'governance');
+            
+            list.innerHTML = items.map(item => `
+                <li>
+                    <strong>${item[currentLang].title}</strong><br>
+                    ${item[currentLang].content.replace(/\n/g, '<br>')}
+                </li>
+            `).join('');
+        }
+
+        // Load precursors
+        function loadPrecursors() {
+            const container = document.getElementById('precursor-list');
+            const items = knowledgeBase.filter(item => item.category === 'precursors');
+            
+            container.innerHTML = items.map(item => `
+                <div class="case-card">
+                    <h3>${item[currentLang].title}</h3>
+                    <div class="bilingual">
+                        <div class="zh">${item.zh.content.replace(/\n/g, '<br>')}</div>
+                        <div class="en">${item.en.content.replace(/\n/g, '<br>')}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // File upload handling
+        function setupDragAndDrop() {
+            const uploadArea = document.getElementById('upload-area');
+            
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    processImage(files[0]);
+                }
+            });
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                processImage(file);
+            }
+        }
+
+        function processImage(file) {
+            // Validate file type
+            const validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+            if (!validTypes.includes(file.type)) {
+                alert(currentLang === 'zh' ? 
+                    '请上传JPG或PNG格式的图片' : 
+                    'Please upload JPG or PNG format images');
+                return;
+            }
+            
+            // Validate file size (10MB limit)
+            const maxSize = 10 * 1024 * 1024;
+            if (file.size > maxSize) {
+                alert(currentLang === 'zh' ? 
+                    '图片大小不能超过10MB' : 
+                    'Image size cannot exceed 10MB');
+                return;
+            }
+            
+            // Show loading
+            document.getElementById('image-loading').classList.add('show');
+            document.getElementById('analysis-result').innerHTML = '';
+            
+            // Display preview
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('preview-image');
+                img.src = e.target.result;
+                img.style.display = 'block';
+                
+                // Simulate analysis (in real implementation, this would use AI/ML)
+                setTimeout(() => {
+                    analyzeImage(file);
+                }, 2000);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function analyzeImage(file) {
+            // Hide loading
+            document.getElementById('image-loading').classList.remove('show');
+            
+            // Simulated analysis result
+            // In a real implementation, this would use computer vision/AI
+            const results = simulateAnalysis();
+            
+            displayAnalysisResult(results);
+        }
+
+        function simulateAnalysis() {
+            // This is a simulation - in production, use actual image recognition
+            const scenarios = [
+                {
+                    precursor: true,
+                    level: 'high',
+                    feature: 'animals',
+                    confidence: 0.85
+                },
+                {
+                    precursor: false,
+                    level: 'low',
+                    feature: 'normal',
+                    confidence: 0.92
+                },
+                {
+                    precursor: true,
+                    level: 'medium',
+                    feature: 'water',
+                    confidence: 0.70
+                }
+            ];
+            
+            // Random selection for demo purposes
+            return scenarios[Math.floor(Math.random() * scenarios.length)];
+        }
+
+        function displayAnalysisResult(result) {
+            const container = document.getElementById('analysis-result');
+            const rules = imageRecognitionRules[currentLang];
+            
+            const resultClass = result.precursor ? 'danger' : 'safe';
+            const warningClass = result.level;
+            
+            let actionsText = '';
+            if (result.level === 'high') {
+                actionsText = currentLang === 'zh' ? 
+                    '1. 立即向当地地震部门报告\n2. 密切关注官方预警信息\n3. 做好应急准备\n4. 提醒周围人员注意安全' :
+                    '1. Report to local earthquake department immediately\n2. Closely monitor official warning information\n3. Prepare for emergencies\n4. Remind people around you to pay attention to safety';
+            } else if (result.level === 'medium') {
+                actionsText = currentLang === 'zh' ? 
+                    '1. 持续观察相关现象\n2. 记录异常情况\n3. 关注官方发布的信息\n4. 做好常规应急准备' :
+                    '1. Continue to observe related phenomena\n2. Record abnormal situations\n3. Follow official information releases\n4. Make routine emergency preparations';
+            } else {
+                actionsText = currentLang === 'zh' ? 
+                    '1. 保持正常生活秩序\n2. 学习防灾知识\n3. 准备家庭应急包\n4. 参与应急演练' :
+                    '1. Maintain normal life order\n2. Learn disaster prevention knowledge\n3. Prepare household emergency kit\n4. Participate in emergency drills';
+            }
+            
+            container.innerHTML = `
+                <div class="analysis-result ${resultClass}">
+                    <h3>${rules.analysisTitle} / Image Analysis Result</h3>
+                    <p><strong>${rules.precursorTitle}:</strong> 
+                        <span class="warning-level ${warningClass}">
+                            ${result.precursor ? rules.yes : rules.no}
+                        </span>
+                    </p>
+                    <p><strong>${rules.warningTitle}:</strong> ${rules[`${result.level}Warning`]}</p>
+                    <p><strong>${rules.reasoningTitle}:</strong></p>
+                    <ul>
+                        <li>${rules.features[result.feature]}</li>
+                        <li>${currentLang === 'zh' ? '置信度' : 'Confidence'}: ${(result.confidence * 100).toFixed(0)}%</li>
+                    </ul>
+                    <p><strong>${rules.actionsTitle}:</strong></p>
+                    <p>${actionsText.replace(/\n/g, '<br>')}</p>
+                </div>
+            `;
+        }
+
+        // Expert Q&A
+        function askQuestion() {
+            const questionInput = document.getElementById('question-input');
+            const question = questionInput.value.trim();
+            
+            if (!question) {
+                alert(currentLang === 'zh' ? '请输入问题' : 'Please enter a question');
+                return;
+            }
+            
+            // Show loading
+            document.getElementById('qa-loading').classList.add('show');
+            document.getElementById('answer-container').innerHTML = '';
+            
+            // Process question
+            setTimeout(() => {
+                const answer = findAnswer(question);
+                displayAnswer(answer);
+                document.getElementById('qa-loading').classList.remove('show');
+            }, 1500);
+        }
+
+        function findAnswer(question) {
+            const questionLower = question.toLowerCase();
+            
+            // Search through knowledge base
+            let bestMatch = null;
+            let highestScore = 0;
+            
+            knowledgeBase.forEach(item => {
+                let score = 0;
+                
+                // Check keyword matches
+                item.keywords.forEach(keyword => {
+                    if (questionLower.includes(keyword.toLowerCase())) {
+                        score += 2;
+                    }
+                });
+                
+                // Check content matches (simple word matching)
+                const words = questionLower.split(/[\s,，。！？!?.]+/);
+                words.forEach(word => {
+                    if (word.length > 1) {
+                        if (item.zh.content.toLowerCase().includes(word) || 
+                            item.en.content.toLowerCase().includes(word)) {
+                            score += 1;
+                        }
+                    }
+                });
+                
+                if (score > highestScore) {
+                    highestScore = score;
+                    bestMatch = item;
+                }
+            });
+            
+            if (bestMatch && highestScore > 0) {
+                return {
+                    found: true,
+                    content: bestMatch[currentLang]
+                };
+            } else {
+                // Default response
+                return {
+                    found: false,
+                    zh: {
+                        title: '通用防灾建议',
+                        content: '感谢您的提问。虽然我的知识库中没有完全匹配的答案，但以下是一些通用建议：\n\n1. 保持冷静，不要恐慌\n2. 关注官方发布的权威信息\n3. 学习基本的地震避险知识\n4. 准备家庭应急物资\n5. 参加社区组织的应急演练\n6. 如有紧急情况，请拨打当地应急电话\n\n如需更详细的信息，建议咨询当地地震局或应急管理部门。'
+                    },
+                    en: {
+                        title: 'General Disaster Prevention Advice',
+                        content: 'Thank you for your question. Although my knowledge base does not have a perfect match, here are some general recommendations:\n\n1. Stay calm and do not panic\n2. Follow authoritative information released by officials\n3. Learn basic earthquake safety knowledge\n4. Prepare household emergency supplies\n5. Participate in community-organized emergency drills\n6. If there is an emergency, call your local emergency number\n\nFor more detailed information, please consult your local earthquake bureau or emergency management department.'
+                    }
+                };
+            }
+        }
+
+        function displayAnswer(answer) {
+            const container = document.getElementById('answer-container');
+            
+            if (answer.found) {
+                container.innerHTML = `
+                    <div class="answer-box">
+                        <h3>${answer.content.title}</h3>
+                        <p>${answer.content.content.replace(/\n/g, '<br>')}</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="answer-box">
+                        <h3>${answer[currentLang].title}</h3>
+                        <p>${answer[currentLang].content.replace(/\n/g, '<br>')}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Allow Enter key to submit question
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                const activeTab = document.querySelector('.tab-content.active');
+                if (activeTab.id === 'expert-tab') {
+                    askQuestion();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
